@@ -22,6 +22,14 @@ public class Servicio {
     public Servicio() {
     }
 
+    public Servicio(Long id, String nombre, String descripcion, BigDecimal precio, String estado) {
+        this.id = id;
+        this.nombre = nombre;
+        this.descripcion = descripcion;
+        this.precio = precio;
+        this.estado = estado;
+    }
+
     public Long getId() {
         return id;
     }
