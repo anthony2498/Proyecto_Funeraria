@@ -47,7 +47,8 @@
                 ♙ &nbsp; Clientes
 
             </a>
-                        <a th:classappend="${actual == 'servicios'} ? 'active'"
+
+            <a th:classappend="${actual == 'servicios'} ? 'active'"
                th:href="@{/servicios}">
 
                 ✧ &nbsp; Servicios
@@ -58,6 +59,13 @@
                th:href="@{/fallecidos}">
 
                 ▤ &nbsp; Fallecidos
+
+            </a>
+
+            <a th:classappend="${actual == 'proveedores'} ? 'active'"
+               th:href="@{/proveedores}">
+
+                ⚒ &nbsp; Proveedores
 
             </a>
 

@@ -91,10 +91,19 @@
                                 Clientes registrados
                             </h2>
 
-                            <a href="#registro"
-                               class="btn">
-                                + Nuevo cliente
-                            </a>
+                            <div class="botones">
+
+                                <a href="#registro"
+                                   class="btn">
+                                    + Nuevo cliente
+                                </a>
+
+                                <a href="#consultar"
+                                   class="btn light">
+                                    Consultar cliente
+                                </a>
+
+                            </div>
 
                         </div>
 
@@ -180,7 +189,35 @@
                         </div>
 
                     </div>
+                    <div class="panel" id="consultar">
+                        <h2 style="margin-bottom:22px">Consultar cliente</h2>
 
+                        <div th:if="${errorConsulta}"
+                             class="message error"
+                             th:text="${errorConsulta}">
+                        </div>
+
+                        <form th:action="@{/clientes/consultar}" method="get" class="form-grid">
+                            <div class="field">
+                                <label>ID del cliente</label>
+                                <input type="number" name="id" min="1" required>
+                            </div>
+                            <div class="full">
+                                <button class="btn">Buscar</button>
+                                <a th:if="${consulta != null}" class="btn light" th:href="@{/clientes}">Limpiar</a>
+                            </div>
+                        </form>
+
+                        <div class="form-grid" th:if="${consulta != null}" style="margin-top:22px">
+                            <div class="field"><label>ID</label><input readonly th:value="${consulta.id}"></div>
+                            <div class="field"><label>Cédula</label><input readonly th:value="${consulta.cedula}"></div>
+                            <div class="field"><label>Nombre completo</label><input readonly th:value="${consulta.nombre}"></div>
+                            <div class="field"><label>Teléfono</label><input readonly th:value="${consulta.telefono}"></div>
+                            <div class="field"><label>Correo</label><input readonly th:value="${consulta.correo}"></div>
+                            <div class="field"><label>Dirección</label><input readonly th:value="${consulta.direccion}"></div>
+                            <div class="field"><label>Estado</label><input readonly th:value="${consulta.estado}"></div>
+                        </div>
+                    </div>
                     <div class="panel"
                          id="registro">
 
@@ -319,7 +356,7 @@
             </div>
 
         </div>
-
+        <script th:if="${consulta != null or errorConsulta != null}">document.getElementById('consultar').scrollIntoView();</script>
     </body>
 
 </html>

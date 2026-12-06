@@ -1,12 +1,14 @@
 package cr.ac.funeraria;
 
 import java.math.BigDecimal;
+import java.sql.CallableStatement;
 import java.sql.Date;
 import java.sql.ResultSet;
 import java.sql.Types;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import org.hibernate.dialect.OracleTypes;
 import org.springframework.jdbc.core.CallableStatementCallback;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -223,5 +225,98 @@ public class FuneRepository {
 
     public void eliminarServicio(Long id) {
         jdbc.update("BEGIN PAQ_SERVICIOS.PRO_ELIMINAR(?); END;", id);
+    }
+        // Convierte una fila del cursor en un objeto Proveedor
+    private Proveedor mapaProveedor(ResultSet rs) throws java.sql.SQLException {
+        return new Proveedor(
+                rs.getLong("ID_PROVEEDOR"),
+                rs.getString("NOMBRE"),
+                rs.getString("TELEFONO"),
+                rs.getString("CORREO"),
+                rs.getString("ESTADO"));
+    }
+
+    // PAQ_CONSULTAS.PRO_LISTAR_PROVEEDORES: devuelve todos los proveedores
+    public List<Proveedor> listarProveedores() {
+        return jdbc.execute((java.sql.Connection con) -> {
+            List<Proveedor> lista = new ArrayList<>();
+            try (CallableStatement cs = con.prepareCall("{call PAQ_CONSULTAS.PRO_LISTAR_PROVEEDORES(?)}")) {
+                cs.registerOutParameter(1, OracleTypes.CURSOR);
+                cs.execute();
+                try (ResultSet rs = (ResultSet) cs.getObject(1)) {
+                    while (rs.next()) {
+                        lista.add(mapaProveedor(rs));
+                    }
+                }
+            }
+            return lista;
+        });
+    }
+
+    // PAQ_CONSULTAS.PRO_OBTENER_PROVEEDOR: devuelve uno por ID (null si no existe)
+    public Proveedor obtenerProveedor(Long id) {
+        return jdbc.execute((java.sql.Connection con) -> {
+            try (CallableStatement cs = con.prepareCall("{call PAQ_CONSULTAS.PRO_OBTENER_PROVEEDOR(?, ?)}")) {
+                cs.setLong(1, id);
+                cs.registerOutParameter(2, OracleTypes.CURSOR);
+                cs.execute();
+                try (ResultSet rs = (ResultSet) cs.getObject(2)) {
+                    return rs.next() ? mapaProveedor(rs) : null;
+                }
+            }
+        });
+    }
+
+    // PAQ_CONSULTAS.PRO_SIGUIENTE_ID_PROVEEDOR: calcula el ID nuevo (mayor + 1)
+    private Long siguienteIdProveedor() {
+        return jdbc.execute((java.sql.Connection con) -> {
+            try (CallableStatement cs = con.prepareCall("{call PAQ_CONSULTAS.PRO_SIGUIENTE_ID_PROVEEDOR(?)}")) {
+                cs.registerOutParameter(1, Types.NUMERIC);
+                cs.execute();
+                return cs.getLong(1);
+            }
+        });
+    }
+
+    // PAQ_PROVEEDORES.PRO_INSERTAR: guarda un proveedor nuevo
+    public void insertarProveedor(String nombre, String telefono, String correo) {
+        Long id = siguienteIdProveedor();
+        jdbc.execute((java.sql.Connection con) -> {
+            try (CallableStatement cs = con.prepareCall("{call PAQ_PROVEEDORES.PRO_INSERTAR(?, ?, ?, ?, ?)}")) {
+                cs.setLong(1, id);
+                cs.setString(2, nombre);
+                cs.setString(3, telefono);
+                cs.setString(4, correo);
+                cs.setString(5, "ACTIVO");
+                cs.execute();
+            }
+            return null;
+        });
+    }
+
+    // PAQ_PROVEEDORES.PRO_ACTUALIZAR: modifica un proveedor
+    public void actualizarProveedor(Long id, String nombre, String telefono, String correo, String estado) {
+        jdbc.execute((java.sql.Connection con) -> {
+            try (CallableStatement cs = con.prepareCall("{call PAQ_PROVEEDORES.PRO_ACTUALIZAR(?, ?, ?, ?, ?)}")) {
+                cs.setLong(1, id);
+                cs.setString(2, nombre);
+                cs.setString(3, telefono);
+                cs.setString(4, correo);
+                cs.setString(5, estado);
+                cs.execute();
+            }
+            return null;
+        });
+    }
+
+    // PAQ_PROVEEDORES.PRO_ELIMINAR: borra un proveedor
+    public void eliminarProveedor(Long id) {
+        jdbc.execute((java.sql.Connection con) -> {
+            try (CallableStatement cs = con.prepareCall("{call PAQ_PROVEEDORES.PRO_ELIMINAR(?)}")) {
+                cs.setLong(1, id);
+                cs.execute();
+            }
+            return null;
+        });
     }
 }

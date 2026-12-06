@@ -11,18 +11,20 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.PathVariable;
 
-
 @Controller
 public class PantallasController {
 
     private final ClienteService clienteService;
     private final ServicioService servicioService;
     private final FallecidoService fallecidoService;
+    private final ProveedorService proveedorService;
 
-    public PantallasController(ClienteService clienteService, ServicioService servicioService, FallecidoService fallecidoService) {
+    public PantallasController(ClienteService clienteService, ServicioService servicioService,
+            FallecidoService fallecidoService, ProveedorService proveedorService) {
         this.clienteService = clienteService;
         this.servicioService = servicioService;
         this.fallecidoService = fallecidoService;
+        this.proveedorService = proveedorService;
     }
 
     private void datosBase(Model model, String pagina) {
@@ -44,16 +46,16 @@ public class PantallasController {
         model.addAttribute("clientes", clienteService.getClientes());
         return "clientes";
     }
-    
-     @GetMapping("/clientes/editar/{id}")
+
+    @GetMapping("/clientes/editar/{id}")
     public String editarCliente(@PathVariable Long id, Model model) {
         datosBase(model, "clientes");
         model.addAttribute("clientes", clienteService.getClientes());
         model.addAttribute("edicion", clienteService.buscar(id));
         return "clientes";
     }
-    
-     @PostMapping("/clientes/actualizar")
+
+    @PostMapping("/clientes/actualizar")
     public String actualizarCliente(@RequestParam Long id, @RequestParam String cedula, @RequestParam String nombre, @RequestParam String telefono, @RequestParam(defaultValue = "") String correo, @RequestParam(defaultValue = "") String direccion, @RequestParam String estado, RedirectAttributes mensaje) {
         try {
             clienteService.actualizar(id, cedula, nombre, telefono, correo, direccion, estado);
@@ -63,7 +65,7 @@ public class PantallasController {
         }
         return "redirect:/clientes";
     }
-    
+
     @PostMapping("/clientes/guardar")
     public String guardarCliente(@RequestParam String cedula, @RequestParam String nombre, @RequestParam String telefono, @RequestParam(defaultValue = "") String correo, @RequestParam(defaultValue = "") String direccion, RedirectAttributes mensaje) {
         if (clienteService.existeCedula(cedula)) {
@@ -119,6 +121,7 @@ public class PantallasController {
 
         return "redirect:/clientes";
     }
+
     @GetMapping("/fallecidos/editar/{id}")
     public String editarFallecido(@PathVariable Long id, Model model) {
         datosBase(model, "fallecidos");
@@ -141,23 +144,23 @@ public class PantallasController {
         }
         return "redirect:/fallecidos";
     }
-    
+
     @GetMapping("/fallecidos/eliminar/{id}")
     public String eliminarFallecido(
-        @PathVariable Long id,
-        RedirectAttributes mensaje) {
+            @PathVariable Long id,
+            RedirectAttributes mensaje) {
 
-    fallecidoService.eliminar(id);
+        fallecidoService.eliminar(id);
 
-    mensaje.addFlashAttribute(
-        "mensaje",
-        "Fallecido eliminado correctamente."
-    );
+        mensaje.addFlashAttribute(
+                "mensaje",
+                "Fallecido eliminado correctamente."
+        );
 
-    return "redirect:/fallecidos";
-}
-    
-        @GetMapping("/servicios/editar/{id}")
+        return "redirect:/fallecidos";
+    }
+
+    @GetMapping("/servicios/editar/{id}")
     public String editarServicio(@PathVariable Long id, Model model) {
         datosBase(model, "servicios");
         model.addAttribute("servicios", servicioService.getServicios());
@@ -199,5 +202,104 @@ public class PantallasController {
             mensaje.addFlashAttribute("error", e.getMessage());
         }
         return "redirect:/servicios";
+    }
+    // Busca un cliente por ID y muestra sus datos en un panel de solo lectura
+    @GetMapping("/clientes/consultar")
+    public String consultarCliente(@RequestParam Long id, Model model) {
+        datosBase(model, "clientes");
+        model.addAttribute("clientes", clienteService.getClientes());
+        Cliente c = clienteService.buscar(id);
+        if (c == null) {
+            model.addAttribute("errorConsulta", "No existe un cliente con el ID " + id);
+        } else {
+            model.addAttribute("consulta", c);
+        }
+        return "clientes";
+    }
+
+    // Busca un fallecido por ID y muestra sus datos en un panel de solo lectura
+    @GetMapping("/fallecidos/consultar")
+    public String consultarFallecido(@RequestParam Long id, Model model) {
+        datosBase(model, "fallecidos");
+        model.addAttribute("fallecidos", fallecidoService.getFallecidos());
+        model.addAttribute("clientes", clienteService.getClientes());
+        Fallecido f = fallecidoService.buscar(id);
+        if (f == null) {
+            model.addAttribute("errorConsulta", "No existe un fallecido con el ID " + id);
+        } else {
+            model.addAttribute("consulta", f);
+            model.addAttribute("responsable", clienteService.buscar(f.getClienteId()).getNombre());
+        }
+        return "fallecidos";
+    }
+
+    // Muestra la tabla de proveedores
+    @GetMapping("/proveedores")
+    public String proveedores(Model model) {
+        datosBase(model, "proveedores");
+        model.addAttribute("proveedores", proveedorService.getProveedores());
+        return "proveedores";
+    }
+
+    // Busca un proveedor por ID y muestra el resultado en la misma pagina
+    @GetMapping("/proveedores/consultar")
+    public String consultarProveedor(@RequestParam Long id, Model model) {
+        datosBase(model, "proveedores");
+        model.addAttribute("proveedores", proveedorService.getProveedores());
+        Proveedor p = proveedorService.buscar(id);
+        if (p == null) {
+            model.addAttribute("errorConsulta", "No existe un proveedor con ese ID.");
+        } else {
+            model.addAttribute("consulta", p);
+        }
+        return "proveedores";
+    }
+
+    // Muestra la pagina con el formulario lleno para editar
+    @GetMapping("/proveedores/editar/{id}")
+    public String editarProveedor(@PathVariable Long id, Model model) {
+        datosBase(model, "proveedores");
+        model.addAttribute("proveedores", proveedorService.getProveedores());
+        model.addAttribute("edicion", proveedorService.buscar(id));
+        return "proveedores";
+    }
+
+    // Recibe el formulario y llama a PAQ_PROVEEDORES.PRO_INSERTAR
+    @PostMapping("/proveedores/guardar")
+    public String guardarProveedor(@RequestParam String nombre, @RequestParam String telefono,
+            @RequestParam(defaultValue = "") String correo, RedirectAttributes mensaje) {
+        try {
+            proveedorService.guardar(nombre, telefono, correo);
+            mensaje.addFlashAttribute("mensaje", "Proveedor guardado en Oracle.");
+        } catch (Exception e) {
+            mensaje.addFlashAttribute("error", "No se pudo guardar: el nombre ya existe o los datos no son válidos.");
+        }
+        return "redirect:/proveedores";
+    }
+
+    // Recibe el formulario de edicion y llama a PAQ_PROVEEDORES.PRO_ACTUALIZAR
+    @PostMapping("/proveedores/actualizar")
+    public String actualizarProveedor(@RequestParam Long id, @RequestParam String nombre,
+            @RequestParam String telefono, @RequestParam(defaultValue = "") String correo,
+            @RequestParam String estado, RedirectAttributes mensaje) {
+        try {
+            proveedorService.actualizar(id, nombre, telefono, correo, estado);
+            mensaje.addFlashAttribute("mensaje", "Proveedor actualizado correctamente.");
+        } catch (Exception e) {
+            mensaje.addFlashAttribute("error", "No se pudo actualizar: el nombre ya existe o los datos no son válidos.");
+        }
+        return "redirect:/proveedores";
+    }
+
+    // Llama a PAQ_PROVEEDORES.PRO_ELIMINAR
+    @GetMapping("/proveedores/eliminar/{id}")
+    public String eliminarProveedor(@PathVariable Long id, RedirectAttributes mensaje) {
+        try {
+            proveedorService.eliminar(id);
+            mensaje.addFlashAttribute("mensaje", "Proveedor eliminado correctamente.");
+        } catch (Exception e) {
+            mensaje.addFlashAttribute("error", "No se puede eliminar: el proveedor tiene compras relacionadas.");
+        }
+        return "redirect:/proveedores";
     }
 }

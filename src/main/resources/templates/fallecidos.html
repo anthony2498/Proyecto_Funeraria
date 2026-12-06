@@ -91,10 +91,19 @@
                                 Registros existentes
                             </h2>
 
-                            <a href="#registro"
-                               class="btn">
-                                + Nuevo registro
-                            </a>
+                            <div class="botones">
+
+                                <a href="#registro"
+                                   class="btn">
+                                    + Nuevo registro
+                                </a>
+
+                                <a href="#consultar"
+                                   class="btn light">
+                                    Consultar fallecido
+                                </a>
+
+                            </div>
 
                         </div>
 
@@ -120,23 +129,13 @@
 
                                     <tr th:each="f : ${fallecidos}">
 
-                                        <td th:text="${f.id}">
-                                        </td>
+                                        <td th:text="${f.id}"></td>
+                                        <td th:text="${f.cedula}"></td>
+                                        <td th:text="${f.nombre}"></td>
+                                        <td th:text="${f.fecha}"></td>
+                                        <td th:text="${f.lugar}"></td>
+                                        <td th:text="${f.clienteId}"></td>
 
-                                        <td th:text="${f.cedula}">
-                                        </td>
-
-                                        <td th:text="${f.nombre}">
-                                        </td>
-
-                                        <td th:text="${f.fecha}">
-                                        </td>
-
-                                        <td th:text="${f.lugar}">
-                                        </td>
-
-                                        <td th:text="${f.clienteId}">
-                                        </td>
                                         <td>
 
                                             <a class="btn light"
@@ -145,7 +144,7 @@
                                             </a>
 
                                             <a class="btn"
-                                               style="background:#b94a48;margin-left:8px"
+                                               style="background:#94534d"
                                                th:href="@{/fallecidos/eliminar/{id}(id=${f.id})}"
                                                onclick="return confirm('¿Desea eliminar este registro?');">
                                                 Eliminar
@@ -173,6 +172,95 @@
                         </div>
 
                     </div>
+
+                    <div class="panel"
+                         id="consultar">
+
+                        <h2 style="margin-bottom:22px">
+                            Consultar fallecido
+                        </h2>
+
+                        <div th:if="${errorConsulta}"
+                             class="message error"
+                             th:text="${errorConsulta}">
+                        </div>
+
+                        <form th:action="@{/fallecidos/consultar}"
+                              method="get"
+                              class="form-grid">
+
+                            <div class="field">
+
+                                <label>
+                                    ID del fallecido
+                                </label>
+
+                                <input type="number"
+                                       name="id"
+                                       min="1"
+                                       required>
+
+                            </div>
+
+                            <div class="full">
+
+                                <button class="btn">
+                                    Buscar
+                                </button>
+
+                                <a th:if="${consulta != null}"
+                                   class="btn light"
+                                   th:href="@{/fallecidos}">
+                                    Limpiar
+                                </a>
+
+                            </div>
+
+                        </form>
+
+                        <div class="form-grid"
+                             th:if="${consulta != null}"
+                             style="margin-top:22px">
+
+                            <div class="field">
+                                <label>ID</label>
+                                <input readonly th:value="${consulta.id}">
+                            </div>
+
+                            <div class="field">
+                                <label>Cédula</label>
+                                <input readonly th:value="${consulta.cedula}">
+                            </div>
+
+                            <div class="field">
+                                <label>Nombre completo</label>
+                                <input readonly th:value="${consulta.nombre}">
+                            </div>
+
+                            <div class="field">
+                                <label>Fecha de defunción</label>
+                                <input readonly th:value="${consulta.fecha}">
+                            </div>
+
+                            <div class="field">
+                                <label>Lugar de defunción</label>
+                                <input readonly th:value="${consulta.lugar}">
+                            </div>
+
+                            <div class="field">
+                                <label>Causa de defunción</label>
+                                <input readonly th:value="${consulta.causa}">
+                            </div>
+
+                            <div class="field">
+                                <label>ID cliente</label>
+                                <input readonly th:value="${consulta.clienteId}">
+                            </div>
+
+                        </div>
+
+                    </div>
+
                     <div class="panel"
                          id="registro">
 
@@ -305,6 +393,9 @@
             </div>
 
         </div>
+
+        <!-- Al consultar (o si no se encuentra), baja hasta el panel de consulta -->
+        <script th:if="${consulta != null or errorConsulta != null}">document.getElementById('consultar').scrollIntoView();</script>
 
     </body>
 
