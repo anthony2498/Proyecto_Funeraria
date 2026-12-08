@@ -1,4 +1,4 @@
-package cr.ac.funeraria;
+package cr.ac.funeraria.domain;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;
@@ -20,14 +20,6 @@ public class Servicio {
     private String estado;
 
     public Servicio() {
-    }
-
-    public Servicio(Long id, String nombre, String descripcion, BigDecimal precio, String estado) {
-        this.id = id;
-        this.nombre = nombre;
-        this.descripcion = descripcion;
-        this.precio = precio;
-        this.estado = estado;
     }
 
     public Long getId() {
