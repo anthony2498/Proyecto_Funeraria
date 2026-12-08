@@ -3,121 +3,192 @@
 <html lang="es"
       xmlns:th="http://www.thymeleaf.org">
 
-<head>
+    <head>
 
-    <meta charset="UTF-8">
+        <meta charset="UTF-8">
 
-    <meta name="viewport"
-          content="width=device-width,initial-scale=1">
+        <meta name="viewport"
+              content="width=device-width,initial-scale=1">
 
-    <title>
-        Serenidad | Gestión Funeraria
-    </title>
+        <title>
+            Serenidad | Gestión Funeraria
+        </title>
 
-    <link rel="stylesheet"
-          th:href="@{/css/estilo.css}">
+        <link rel="stylesheet"
+              th:href="@{/css/estilo.css}">
 
-</head>
+    </head>
 
-<body>
+    <body>
 
-    <div class="layout">
+        <div class="layout">
 
-        <aside th:replace="~{fragments :: sidebar}">
-        </aside>
+            <aside th:replace="~{fragments :: sidebar}">
+            </aside>
 
-        <div class="main">
+            <div class="main">
 
-            <div th:if="${demo}"
-                 class="demo">
+                <div th:if="${demo}"
+                     class="demo">
 
-                MODO DEMOSTRACIÓN · Los datos son ficticios y todavía no están conectados a Oracle.
-
-            </div>
-
-            <header class="top">
-
-                <div class="path">
-
-                    Panel administrativo /
-
-                    <span th:text="${actual}">
-                        Inicio
-                    </span>
+                    MODO DEMOSTRACIÓN · Los datos son ficticios y todavía no están conectados a Oracle.
 
                 </div>
 
-                <div class="user">
+                <header class="top">
 
-                    <span class="avatar">
-                        ◉
-                    </span>
+                    <div class="path">
 
-                    Administración
+                        Panel administrativo /
 
-                </div>
-
-            </header>
-
-            <main class="content">
-
-                <div class="eyebrow">
-                    CATÁLOGO FUNERARIO
-                </div>
-
-                <h1 class="heading">
-                    Servicios funerarios
-                </h1>
-
-                <p class="sub">
-                    Consulta de los servicios registrados y sus respectivos precios.
-                </p>
-
-                <div class="service-grid">
-
-                    <div class="card"
-                         th:each="s : ${servicios}">
-
-                        <div class="symbol">
-                            ✧
-                        </div>
-
-                        <h3 th:text="${s.nombre}">
-                            Servicio
-                        </h3>
-
-                        <p style="min-height:45px;line-height:1.6"
-                           th:text="${s.descripcion}">
-                            Descripción
-                        </p>
-
-                        <span class="pill"
-                              th:text="${s.estado}">
-                            ACTIVO
+                        <span th:text="${actual}">
+                            Inicio
                         </span>
-                                                <div class="price"
-                             th:text="'₡' + ${#numbers.formatDecimal(s.precio,1,'COMMA',0,'POINT')}">
+
+                    </div>
+
+                    <div class="user">
+
+                        <span class="avatar">
+                            ◉
+                        </span>
+
+                        Administración
+
+                    </div>
+
+                </header>
+
+                <main class="content">
+
+                    <div class="eyebrow">
+                        CATÁLOGO FUNERARIO
+                    </div>
+
+                    <h1 class="heading">
+                        Servicios funerarios
+                    </h1>
+
+                    <p class="sub">
+                        Consulta de los servicios registrados y sus respectivos precios.
+                    </p>
+
+                    <!-- Mensajes de exito o error (incluye los errores de Oracle) -->
+                    <div th:if="${mensaje}" class="message" th:text="${mensaje}"></div>
+                    <div th:if="${error}" class="message error" th:text="${error}"></div>
+
+                    <!-- Contratar un servicio: el cliente es el responsable del fallecido; crea o actualiza su contrato en Oracle -->
+                    <div class="panel" style="margin-bottom:24px">
+                        <h2 style="margin-bottom:22px">Contratar servicios</h2>
+                        <form th:action="@{/servicios/contratar}" method="post" class="form-grid">
+                            <div class="field">
+                                <label>Fallecido</label>
+                                <select name="idFallecido" required>
+                                    <option value="">Seleccione...</option>
+                                    <option th:each="f : ${fallecidos}" th:value="${f.id}" th:text="${f.nombre} + ' (cédula ' + ${f.cedula} + ')'"></option>
+                                </select>
+                            </div>
+                            <div class="full">
+                                <label style="display:block;margin-bottom:8px">Servicios (marque los que desea agregar y la cantidad de cada uno)</label>
+                                <div th:each="s : ${servicios}"
+                                     th:if="${s.estado == 'ACTIVO'}"
+                                     style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #e6e2d8">
+                                    <input type="checkbox" name="idServicios" th:value="${s.id}" th:id="'srv' + ${s.id}" style="width:auto">
+                                    <label th:for="'srv' + ${s.id}" style="flex:1;margin:0"
+                                           th:text="${s.nombre} + ' — ₡' + ${#numbers.formatDecimal(s.precio,1,'COMMA',0,'POINT')}">Servicio</label>
+                                    <input type="number" th:name="'cantidad_' + ${s.id}" min="1" value="1" style="width:90px">
+                                </div>
+                            </div>
+                            <div class="full">
+                                <button class="btn">Contratar seleccionados</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="service-grid">
+
+                        <div class="card"
+                             th:each="s : ${servicios}">
+
+                            <div class="symbol">
+                                ✧
+                            </div>
+
+                            <h3 th:text="${s.nombre}">
+                                Servicio
+                            </h3>
+
+                            <p style="min-height:45px;line-height:1.6"
+                               th:text="${s.descripcion}">
+                                Descripción
+                            </p>
+
+                            <span class="pill"
+                                  th:text="${s.estado}">
+                                ACTIVO
+                            </span>
+
+                            <div class="price"
+                                 th:text="'₡' + ${#numbers.formatDecimal(s.precio,1,'COMMA',0,'POINT')}">
+                            </div>
+
+                            <div style="margin-top:16px">
+                                <a class="btn light" th:href="@{/servicios/editar/{id}(id=${s.id})}">Editar</a>
+                                <a class="btn" style="background:#94534d" th:href="@{/servicios/eliminar/{id}(id=${s.id})}" onclick="return confirm('¿Desea eliminar este registro?');">Eliminar</a>
+                            </div>
+
                         </div>
 
                     </div>
 
-                </div>
+                    <div class="panel"
+                         th:if="${#lists.isEmpty(servicios)}">
 
-                <div class="panel"
-                     th:if="${#lists.isEmpty(servicios)}">
+                        <p class="empty">
+                            Todavía no hay servicios registrados en Oracle.
+                        </p>
 
-                    <p class="empty">
-                        Todavía no hay servicios registrados en Oracle.
-                    </p>
+                    </div>
 
-                </div>
+                    <!-- Registrar o editar un servicio -->
+                    <div class="panel" id="registro">
+                        <h2 style="margin-bottom:22px" th:text="${edicion != null} ? 'Editar servicio' : 'Registrar servicio'">Registrar servicio</h2>
+                        <form th:action="${edicion != null} ? @{/servicios/actualizar} : @{/servicios/guardar}" method="post" class="form-grid">
+                            <input type="hidden" name="id" th:if="${edicion != null}" th:value="${edicion?.id}">
+                            <div class="field">
+                                <label>Nombre del servicio</label>
+                                <input name="nombre" required maxlength="100" th:value="${edicion?.nombre}">
+                            </div>
+                            <div class="field">
+                                <label>Precio (₡)</label>
+                                <input name="precio" type="number" step="0.01" min="0" required th:value="${edicion?.precio}">
+                            </div>
+                            <div class="field full">
+                                <label>Descripción</label>
+                                <input name="descripcion" maxlength="250" th:value="${edicion?.descripcion}">
+                            </div>
+                            <div class="field" th:if="${edicion != null}">
+                                <label>Estado</label>
+                                <select name="estado">
+                                    <option value="ACTIVO" th:selected="${edicion?.estado == 'ACTIVO'}">ACTIVO</option>
+                                    <option value="INACTIVO" th:selected="${edicion?.estado == 'INACTIVO'}">INACTIVO</option>
+                                </select>
+                            </div>
+                            <div class="full">
+                                <button class="btn" th:text="${edicion != null} ? 'Guardar cambios' : 'Guardar servicio'">Guardar servicio</button>
+                                <a th:if="${edicion != null}" class="btn light" th:href="@{/servicios}">Cancelar</a>
+                            </div>
+                        </form>
+                    </div>
 
-            </main>
+                </main>
+
+                <script th:if="${edicion != null}">document.getElementById('registro').scrollIntoView();</script>
+
+            </div>
 
         </div>
 
-    </div>
-
-</body>
+    </body>
 
 </html>

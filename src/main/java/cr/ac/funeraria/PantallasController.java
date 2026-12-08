@@ -2,6 +2,8 @@ package cr.ac.funeraria;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,13 +20,16 @@ public class PantallasController {
     private final ServicioService servicioService;
     private final FallecidoService fallecidoService;
     private final ProveedorService proveedorService;
+    private final ContratoService contratoService;
 
     public PantallasController(ClienteService clienteService, ServicioService servicioService,
-            FallecidoService fallecidoService, ProveedorService proveedorService) {
+            FallecidoService fallecidoService, ProveedorService proveedorService,
+            ContratoService contratoService) {
         this.clienteService = clienteService;
         this.servicioService = servicioService;
         this.fallecidoService = fallecidoService;
         this.proveedorService = proveedorService;
+        this.contratoService = contratoService;
     }
 
     private void datosBase(Model model, String pagina) {
@@ -81,6 +86,8 @@ public class PantallasController {
     public String servicios(Model model) {
         datosBase(model, "servicios");
         model.addAttribute("servicios", servicioService.getServicios());
+        model.addAttribute("clientes", clienteService.getClientes());
+        model.addAttribute("fallecidos", fallecidoService.getFallecidos());
         return "servicios";
     }
 
@@ -112,12 +119,13 @@ public class PantallasController {
             @PathVariable Long id,
             RedirectAttributes mensaje) {
 
-        clienteService.eliminar(id);
-
-        mensaje.addFlashAttribute(
-                "mensaje",
-                "Cliente eliminado correctamente."
-        );
+        try {
+            clienteService.eliminar(id);
+            mensaje.addFlashAttribute("mensaje", "Cliente eliminado correctamente.");
+        } catch (Exception e) {
+            // Oracle no deja borrar un cliente que tiene fallecidos o contratos
+            mensaje.addFlashAttribute("error", "No se puede eliminar: el cliente tiene fallecidos o contratos relacionados.");
+        }
 
         return "redirect:/clientes";
     }
@@ -150,12 +158,13 @@ public class PantallasController {
             @PathVariable Long id,
             RedirectAttributes mensaje) {
 
-        fallecidoService.eliminar(id);
-
-        mensaje.addFlashAttribute(
-                "mensaje",
-                "Fallecido eliminado correctamente."
-        );
+        try {
+            fallecidoService.eliminar(id);
+            mensaje.addFlashAttribute("mensaje", "Fallecido eliminado correctamente.");
+        } catch (Exception e) {
+            // Oracle no deja borrar un fallecido que ya tiene un contrato
+            mensaje.addFlashAttribute("error", "No se puede eliminar: el fallecido tiene un contrato relacionado.");
+        }
 
         return "redirect:/fallecidos";
     }
@@ -164,6 +173,8 @@ public class PantallasController {
     public String editarServicio(@PathVariable Long id, Model model) {
         datosBase(model, "servicios");
         model.addAttribute("servicios", servicioService.getServicios());
+        model.addAttribute("clientes", clienteService.getClientes());
+        model.addAttribute("fallecidos", fallecidoService.getFallecidos());
         model.addAttribute("edicion", servicioService.buscar(id));
         return "servicios";
     }
@@ -301,5 +312,124 @@ public class PantallasController {
             mensaje.addFlashAttribute("error", "No se puede eliminar: el proveedor tiene compras relacionadas.");
         }
         return "redirect:/proveedores";
+    }
+
+    // Recibe el formulario de contratar: varios servicios para un fallecido, cada uno con su cantidad.
+    // Por cada servicio marcado llama a PAQ_CONTRATACION.PRO_CONTRATAR_SERVICIO
+    @PostMapping("/servicios/contratar")
+    public String contratarServicio(@RequestParam Long idFallecido,
+            @RequestParam(required = false) List<Long> idServicios,
+            @RequestParam Map<String, String> datos,
+            RedirectAttributes mensaje) {
+        if (idServicios == null || idServicios.isEmpty()) {
+            mensaje.addFlashAttribute("error", "Marque al menos un servicio.");
+            return "redirect:/servicios";
+        }
+        int agregados = 0;
+        try {
+            for (Long idServicio : idServicios) {
+                int cantidad = 1;
+                try {
+                    cantidad = Integer.parseInt(datos.get("cantidad_" + idServicio));
+                } catch (NumberFormatException e) {
+                    cantidad = 1;                                   // si la cantidad no es valida usa 1
+                }
+                servicioService.contratar(idFallecido, idServicio, cantidad);
+                agregados++;
+            }
+            mensaje.addFlashAttribute("mensaje", agregados + " servicio(s) agregado(s) al contrato.");
+        } catch (RuntimeException e) {
+            mensaje.addFlashAttribute("error", "Se agregaron " + agregados + " servicio(s) y luego falló: " + e.getMessage());
+        }
+        return "redirect:/servicios";
+    }
+
+    // Muestra la tabla de contratos (PAQ_CONSULTAS_CONTRATOS.PRO_LISTAR_CONTRATOS)
+    @GetMapping("/contratos")
+    public String contratos(Model model) {
+        datosBase(model, "contratos");
+        model.addAttribute("contratos", contratoService.getContratos());
+        return "contratos";
+    }
+
+    // Muestra la tabla con el formulario lleno para editar el contrato
+    @GetMapping("/contratos/editar/{id}")
+    public String editarContrato(@PathVariable Long id, Model model) {
+        datosBase(model, "contratos");
+        model.addAttribute("contratos", contratoService.getContratos());
+        Contrato c = contratoService.buscar(id);
+        if (c == null) {
+            model.addAttribute("error", "No existe un contrato con el ID " + id);
+        } else {
+            model.addAttribute("edicion", c);
+        }
+        return "contratos";
+    }
+
+    // Recibe el formulario de edicion y llama a PAQ_CONTRATACION.PRO_EDITAR_CONTRATO
+    @PostMapping("/contratos/actualizar")
+    public String actualizarContrato(@RequestParam Long id, @RequestParam String estado,
+            RedirectAttributes mensaje) {
+        try {
+            contratoService.editar(id, estado);
+            mensaje.addFlashAttribute("mensaje", "Contrato actualizado correctamente.");
+        } catch (Exception e) {
+            mensaje.addFlashAttribute("error", textoOracle(e));
+        }
+        return "redirect:/contratos";
+    }
+
+    // Saca de la excepcion solo el mensaje de Oracle (por ejemplo: ORA-20019: El estado debe ser ACTIVO o INACTIVO)
+    private String textoOracle(Exception e) {
+        String texto = String.valueOf(e.getMessage());
+        int i = texto.indexOf("ORA-");
+        if (i < 0) {
+            return texto;
+        }
+        texto = texto.substring(i);
+        int j = texto.indexOf("ORA-06512");
+        if (j > 0) {
+            texto = texto.substring(0, j);
+        }
+        int k = texto.indexOf('\n');
+        if (k > 0) {
+            texto = texto.substring(0, k);
+        }
+        return texto.trim();
+    }
+
+    // Muestra la misma tabla y debajo el detalle (servicios) del contrato elegido
+    @GetMapping("/contratos/ver/{id}")
+    public String verContrato(@PathVariable Long id, Model model) {
+        datosBase(model, "contratos");
+        model.addAttribute("contratos", contratoService.getContratos());
+        Contrato c = contratoService.buscar(id);
+        if (c == null) {
+            model.addAttribute("error", "No existe un contrato con el ID " + id);
+        } else {
+            model.addAttribute("detalle", c);
+            model.addAttribute("lineas", contratoService.getServicios(id));
+        }
+        return "contratos";
+    }
+
+    // Llama a PAQ_CONTRATACION.PRO_ELIMINAR_CONTRATO
+    @GetMapping("/contratos/eliminar/{id}")
+    public String eliminarContrato(@PathVariable Long id, RedirectAttributes mensaje) {
+        try {
+            contratoService.eliminar(id);
+            mensaje.addFlashAttribute("mensaje", "Contrato eliminado correctamente.");
+        } catch (Exception e) {
+            String texto = textoOracle(e);
+            if (texto.contains("ORA-20007")) {
+                mensaje.addFlashAttribute("error", "No se puede eliminar: el contrato tiene pagos registrados.");
+            } else if (texto.contains("ORA-02292")) {
+                // llave foranea: el contrato lo usa otra tabla (traslados, reservas, destinos o pagos)
+                mensaje.addFlashAttribute("error", "No se puede eliminar: el contrato tiene registros relacionados. Detalle de Oracle: " + texto);
+            } else {
+                mensaje.addFlashAttribute("error", "No se pudo eliminar el contrato. Detalle de Oracle: " + texto);
+            }
+        }
+        return "redirect:/contratos";
     }
 }

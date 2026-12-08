@@ -319,4 +319,72 @@ public class FuneRepository {
             return null;
         });
     }
+    
+    // PAQ_CONTRATACION.PRO_CONTRATAR_SERVICIO: crea o actualiza el contrato del fallecido
+    public void contratarServicio(Long idFallecido, Long idServicio, int cantidad) {
+        jdbc.update("BEGIN PAQ_CONTRATACION.PRO_CONTRATAR_SERVICIO(?, ?, ?); END;",
+                idFallecido, idServicio, cantidad);
+    }
+
+    // ============================ CONTRATOS ===========================
+
+    // PAQ_CONSULTAS_CONTRATOS.PRO_LISTAR_CONTRATOS: todos los contratos
+    public List<Contrato> listarContratos() {
+        return jdbc.execute("{call PAQ_CONSULTAS_CONTRATOS.PRO_LISTAR_CONTRATOS(?)}",
+                (CallableStatementCallback<List<Contrato>>) cs -> {
+                    cs.registerOutParameter(1, Types.REF_CURSOR);
+                    cs.execute();
+                    ResultSet rs = (ResultSet) cs.getObject(1);
+                    List<Contrato> lista = new ArrayList<>();
+                    while (rs.next()) {
+                        Date fecha = rs.getDate("FECHA_CONTRATO");
+                        LocalDate fechaLocal = null;
+                        if (fecha != null) {
+                            fechaLocal = fecha.toLocalDate();
+                        }
+                        lista.add(new Contrato(
+                                rs.getLong("ID_CONTRATO"),
+                                rs.getString("NUMERO_CONTRATO"),
+                                rs.getString("CLIENTE"),
+                                rs.getString("FALLECIDO"),
+                                fechaLocal,
+                                rs.getBigDecimal("TOTAL"),
+                                rs.getBigDecimal("ADELANTO"),
+                                rs.getBigDecimal("SALDO"),
+                                rs.getString("ESTADO")));
+                    }
+                    return lista;
+                });
+    }
+
+    // PAQ_CONTRATACION.PRO_ELIMINAR_CONTRATO: borra el contrato con sus servicios y productos
+    public void eliminarContrato(Long idContrato) {
+        jdbc.update("BEGIN PAQ_CONTRATACION.PRO_ELIMINAR_CONTRATO(?); END;", idContrato);
+    }
+
+    // PAQ_CONTRATACION.PRO_EDITAR_CONTRATO: cambia el estado del contrato
+    public void editarContrato(Long idContrato, String estado) {
+        jdbc.update("BEGIN PAQ_CONTRATACION.PRO_EDITAR_CONTRATO(?, ?); END;",
+                idContrato, estado);
+    }
+
+    // PAQ_CONSULTAS_CONTRATOS.PRO_SERVICIOS_CONTRATO: servicios de un contrato
+    public List<ContratoServicio> listarServiciosContrato(Long idContrato) {
+        return jdbc.execute("{call PAQ_CONSULTAS_CONTRATOS.PRO_SERVICIOS_CONTRATO(?,?)}",
+                (CallableStatementCallback<List<ContratoServicio>>) cs -> {
+                    cs.setLong(1, idContrato);
+                    cs.registerOutParameter(2, Types.REF_CURSOR);
+                    cs.execute();
+                    ResultSet rs = (ResultSet) cs.getObject(2);
+                    List<ContratoServicio> lista = new ArrayList<>();
+                    while (rs.next()) {
+                        lista.add(new ContratoServicio(
+                                rs.getString("NOMBRE"),
+                                rs.getInt("CANTIDAD"),
+                                rs.getBigDecimal("PRECIO_UNITARIO"),
+                                rs.getBigDecimal("SUBTOTAL")));
+                    }
+                    return lista;
+                });
+    }
 }

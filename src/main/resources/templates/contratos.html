@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+    <head>
+
+        <meta charset="UTF-8">
+
+        <meta name="viewport"
+              content="width=device-width,initial-scale=1">
+
+        <title>
+            Serenidad | Gestión Funeraria
+        </title>
+
+        <link rel="stylesheet"
+              th:href="@{/css/estilo.css}">
+
+    </head>
+
+    <body>
+
+        <div class="layout">
+
+            <aside th:replace="~{fragments :: sidebar}">
+            </aside>
+
+            <div class="main">
+
+                <header class="top">
+
+                    <div class="path">
+
+                        Panel administrativo /
+
+                        <span th:text="${actual}">
+                            Inicio
+                        </span>
+
+                    </div>
+
+                    <div class="user">
+
+                        <span class="avatar">
+                            ◉
+                        </span>
+
+                        Administración
+
+                    </div>
+
+                </header>
+
+                <main class="content">
+
+                    <div class="eyebrow">
+                        ADMINISTRACIÓN
+                    </div>
+
+                    <h1 class="heading">
+                        Contratos
+                    </h1>
+
+                    <p class="sub">
+                        Contratos creados al contratar servicios, con su total y saldo pendiente.
+                    </p>
+
+                    <div th:if="${mensaje}"
+                         class="message"
+                         th:text="${mensaje}">
+                    </div>
+
+                    <div th:if="${error}"
+                         class="message error"
+                         th:text="${error}">
+                    </div>
+
+                    <!-- Editar contrato (solo aparece al pulsar Editar) -->
+                    <div class="panel"
+                         th:if="${edicion != null}"
+                         id="edicion"
+                         style="margin-bottom:24px">
+
+                        <h2 style="margin-bottom:8px"
+                            th:text="'Editar contrato ' + ${edicion.numero}">
+                            Editar contrato
+                        </h2>
+
+                        <p class="sub"
+                           th:text="'Cliente: ' + ${edicion.cliente} + '  ·  Fallecido: ' + ${edicion.fallecido} + '  ·  Total: ₡' + ${#numbers.formatDecimal(edicion.total,1,'COMMA',0,'POINT')}">
+                        </p>
+
+                        <form th:action="@{/contratos/actualizar}" method="post" class="form-grid">
+                            <input type="hidden" name="id" th:value="${edicion.id}">
+                            <div class="field">
+                                <label>Estado</label>
+                                <select name="estado">
+                                    <option value="ACTIVO" th:selected="${edicion.estado == 'ACTIVO'}">ACTIVO</option>
+                                    <option value="INACTIVO" th:selected="${edicion.estado == 'INACTIVO'}">INACTIVO</option>
+                                </select>
+                            </div>
+                            <div class="full">
+                                <button class="btn">Guardar cambios</button>
+                                <a class="btn light" th:href="@{/contratos}">Cancelar</a>
+                            </div>
+                        </form>
+
+                    </div>
+
+                    <!-- Detalle del contrato elegido (solo aparece al pulsar Ver) -->
+                    <div class="panel"
+                         th:if="${detalle != null}"
+                         id="detalle"
+                         style="margin-bottom:24px">
+
+                        <h2 style="margin-bottom:8px"
+                            th:text="'Contrato ' + ${detalle.numero}">
+                            Contrato
+                        </h2>
+
+                        <p class="sub"
+                           th:text="'Cliente: ' + ${detalle.cliente} + '  ·  Fallecido: ' + ${detalle.fallecido}">
+                        </p>
+
+                        <div class="table-wrap">
+
+                            <table>
+
+                                <thead>
+
+                                    <tr>
+                                        <th>Servicio</th>
+                                        <th>Cantidad</th>
+                                        <th>Precio unitario</th>
+                                        <th>Subtotal</th>
+                                    </tr>
+
+                                </thead>
+
+                                <tbody>
+
+                                    <tr th:each="l : ${lineas}">
+
+                                        <td th:text="${l.nombre}">
+                                        </td>
+
+                                        <td th:text="${l.cantidad}">
+                                        </td>
+
+                                        <td th:text="'₡' + ${#numbers.formatDecimal(l.precioUnitario,1,'COMMA',0,'POINT')}">
+                                        </td>
+
+                                        <td th:text="'₡' + ${#numbers.formatDecimal(l.subtotal,1,'COMMA',0,'POINT')}">
+                                        </td>
+
+                                    </tr>
+
+                                    <tr th:if="${#lists.isEmpty(lineas)}">
+
+                                        <td colspan="4"
+                                            class="empty">
+
+                                            Este contrato todavía no tiene servicios.
+
+                                        </td>
+
+                                    </tr>
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                        <p style="margin-top:16px;line-height:1.8">
+                            <strong>Total:</strong>
+                            <span th:text="'₡' + ${#numbers.formatDecimal(detalle.total,1,'COMMA',0,'POINT')}"></span>
+                            &nbsp;·&nbsp;
+                            <strong>Saldo:</strong>
+                            <span th:text="'₡' + ${#numbers.formatDecimal(detalle.saldo,1,'COMMA',0,'POINT')}"></span>
+                        </p>
+
+                        <a class="btn light"
+                           th:href="@{/contratos}">
+                            Cerrar detalle
+                        </a>
+
+                    </div>
+
+                    <!-- Lista de contratos -->
+                    <div class="panel">
+
+                        <div class="panel-head">
+
+                            <h2>
+                                Contratos registrados
+                            </h2>
+
+                            <a th:href="@{/servicios}"
+                               class="btn">
+                                + Contratar servicio
+                            </a>
+
+                        </div>
+
+                        <div class="table-wrap">
+
+                            <table>
+
+                                <thead>
+
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Número</th>
+                                        <th>Cliente</th>
+                                        <th>Fallecido</th>
+                                        <th>Fecha</th>
+                                        <th>Total</th>
+                                        <th>Saldo</th>
+                                        <th>Estado</th>
+                                        <th>Acciones</th>
+                                    </tr>
+
+                                </thead>
+
+                                <tbody>
+
+                                    <tr th:each="c : ${contratos}">
+
+                                        <td th:text="${c.id}">
+                                        </td>
+
+                                        <td th:text="${c.numero}">
+                                        </td>
+
+                                        <td th:text="${c.cliente}">
+                                        </td>
+
+                                        <td th:text="${c.fallecido}">
+                                        </td>
+
+                                        <td th:text="${c.fecha}">
+                                        </td>
+
+                                        <td th:text="'₡' + ${#numbers.formatDecimal(c.total,1,'COMMA',0,'POINT')}">
+                                        </td>
+
+                                        <td th:text="'₡' + ${#numbers.formatDecimal(c.saldo,1,'COMMA',0,'POINT')}">
+                                        </td>
+
+                                        <td>
+
+                                            <span class="pill"
+                                                  th:text="${c.estado}">
+                                            </span>
+
+                                        </td>
+
+                                        <td>
+
+                                            <a class="btn light"
+                                               th:href="@{/contratos/ver/{id}(id=${c.id})}">
+                                                Ver
+                                            </a>
+
+                                            <a class="btn light"
+                                               style="margin-left:8px;"
+                                               th:href="@{/contratos/editar/{id}(id=${c.id})}">
+                                                Editar
+                                            </a>
+
+                                            <a class="btn"
+                                               style="background:#B94A48;margin-left:8px;"
+                                               th:href="@{/contratos/eliminar/{id}(id=${c.id})}"
+                                               onclick="return confirm('¿Desea eliminar este contrato y sus servicios?');">
+                                                Eliminar
+                                            </a>
+
+                                        </td>
+
+                                    </tr>
+
+                                    <tr th:if="${#lists.isEmpty(contratos)}">
+
+                                        <td colspan="9"
+                                            class="empty">
+
+                                            Todavía no hay contratos. Se crean al contratar un servicio.
+
+                                        </td>
+
+                                    </tr>
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                </main>
+
+                <script th:if="${detalle != null}">document.getElementById('detalle').scrollIntoView();</script>
+
+                <script th:if="${edicion != null}">document.getElementById('edicion').scrollIntoView();</script>
+
+            </div>
+
+        </div>
+
+    </body>
+
+</html>

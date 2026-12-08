@@ -36,4 +36,9 @@ public class ServicioService {
     public void eliminar(Long id) {
         repo.eliminarServicio(id);
     }
+
+    // Contrata un servicio: llama a PAQ_CONTRATACION.PRO_CONTRATAR_SERVICIO
+    public void contratar(Long idFallecido, Long idServicio, int cantidad) {
+        repo.contratarServicio(idFallecido, idServicio, cantidad);
+    }
 }
