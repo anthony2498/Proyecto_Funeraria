@@ -1,4 +1,7 @@
-package cr.ac.funeraria;
+package cr.ac.funeraria.service;
+
+import cr.ac.funeraria.domain.Fallecido;
+import cr.ac.funeraria.repository.FallecidoRepository;
 
 import java.util.List;
 import java.time.LocalDate;

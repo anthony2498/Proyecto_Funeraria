@@ -1,4 +1,4 @@
-package cr.ac.funeraria;
+package cr.ac.funeraria.domain;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;

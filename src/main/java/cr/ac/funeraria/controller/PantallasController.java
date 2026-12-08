@@ -1,4 +1,8 @@
-package cr.ac.funeraria;
+package cr.ac.funeraria.controller;
+
+import cr.ac.funeraria.service.ClienteService;
+import cr.ac.funeraria.service.ServicioService;
+import cr.ac.funeraria.service.FallecidoService;
 
 import java.time.LocalDate;
 import org.springframework.stereotype.Controller;

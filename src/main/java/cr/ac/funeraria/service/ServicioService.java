@@ -1,4 +1,7 @@
-package cr.ac.funeraria;
+package cr.ac.funeraria.service;
+
+import cr.ac.funeraria.domain.Servicio;
+import cr.ac.funeraria.repository.ServicioRepository;
 
 import java.util.List;
 import org.springframework.stereotype.Service;

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Iniciar sesión | Serenidad</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+</head>
+<body class="login-page">
+    <main class="login-card">
+        <div class="login-brand">
+            <span class="login-icon" aria-hidden="true">✦</span>
+            <h1>Serenidad</h1>
+            <p>GESTIÓN FUNERARIA</p>
+        </div>
+        <section class="login-body">
+            <h2>Iniciar sesión</h2>
+            <p class="login-sub">Ingrese sus datos para acceder al sistema.</p>
+            <div th:if="${param.error}" class="message error" role="alert">Usuario o contraseña incorrectos, o cuenta inactiva.</div>
+            <div th:if="${param.logout}" class="message" role="status">Sesión cerrada correctamente.</div>
+            <form th:action="@{/login}" method="post">
+                <div class="field">
+                    <label for="username">Usuario</label>
+                    <input id="username" name="username" type="text" autocomplete="username" required autofocus>
+                </div>
+                <div class="field">
+                    <label for="password">Contraseña</label>
+                    <input id="password" name="password" type="password" autocomplete="current-password" required>
+                </div>
+                <button class="btn login-submit" type="submit">Iniciar sesión</button>
+            </form>
+        </section>
+        <footer class="login-footer">Sistema de administración funeraria</footer>
+    </main>
+</body>
+</html>

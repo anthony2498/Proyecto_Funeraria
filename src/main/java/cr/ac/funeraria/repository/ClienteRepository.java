@@ -1,4 +1,6 @@
-package cr.ac.funeraria;
+package cr.ac.funeraria.repository;
+
+import cr.ac.funeraria.domain.Cliente;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
