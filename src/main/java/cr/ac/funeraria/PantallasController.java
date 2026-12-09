@@ -36,6 +36,12 @@ public class PantallasController {
         model.addAttribute("actual", pagina);
     }
 
+    // Muestra la pantalla de inicio de sesion (login.html)
+    @GetMapping("/login")
+    public String login() {
+        return "login";
+    }
+
     @GetMapping("/")
     public String inicio(Model model) {
         datosBase(model, "inicio");

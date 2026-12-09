@@ -621,5 +621,91 @@ tr:last-child td{
     .heading{
         font-size:31px;
     }
+    /* Inicio de sesión */
+    .login-page{
+        min-height:100vh;
+        display:grid;
+        place-items:center;
+        padding:24px;
+        background:linear-gradient(135deg,#e1e9e0,#f7f6f2)
+    }
+    .login-card{
+        width:100%;
+        max-width:420px;
+        background:white;
+        border:1px solid var(--line);
+        border-radius:18px;
+        overflow:hidden;
+        box-shadow:0 15px 45px #253b3015
+    }
+    .login-brand{
+        text-align:center;
+        background:#30473e;
+        color:white;
+        padding:30px 24px 25px
+    }
+    .login-icon{
+        display:inline-grid;
+        place-items:center;
+        width:46px;
+        height:46px;
+        border:1px solid #ffffff35;
+        border-radius:12px;
+        background:#ffffff1f;
+        font-size:25px
+    }
+    .login-brand h1{
+        font:600 30px 'Playfair Display',Georgia,serif;
+        margin:10px 0 5px
+    }
+    .login-brand p{
+        font-size:10px;
+        letter-spacing:2px;
+        color:#c5d3c9;
+        margin:0
+    }
+    .login-body{
+        padding:30px 32px 24px
+    }
+    .login-body h2{
+        font:600 26px 'Playfair Display',Georgia,serif;
+        color:var(--deep);
+        margin:0 0 8px
+    }
+    .login-sub{
+        color:var(--muted);
+        font-size:13px;
+        margin:0 0 24px
+    }
+    .login-body .field{
+        margin-bottom:18px
+    }
+    .login-submit{
+        width:100%;
+        margin-top:5px;
+        padding:14px
+    }
+    .login-footer{
+        text-align:center;
+        color:var(--muted);
+        font-size:11px;
+        padding:0 20px 23px
+    }
+    .logout-btn{
+        background:transparent;
+        border:0;
+        color:#dae5de;
+        padding:14px 15px;
+        font:inherit;
+        font-size:14px;
+        cursor:pointer;
+        text-align:left;
+        width:100%;
+        border-radius:10px
+    }
+    .logout-btn:hover{
+        background:#ffffff20;
+        color:white
+    }
 
 }
