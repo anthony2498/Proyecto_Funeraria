@@ -345,7 +345,12 @@ public class PantallasController {
             }
             mensaje.addFlashAttribute("mensaje", agregados + " servicio(s) agregado(s) al contrato.");
         } catch (RuntimeException e) {
-            mensaje.addFlashAttribute("error", "Se agregaron " + agregados + " servicio(s) y luego falló: " + e.getMessage());
+            // el mensaje lo define Oracle; aqui solo se le quita el codigo ORA-xxxxx
+            String motivo = textoOracle(e).replaceFirst("^ORA-\\d+:\\s*", "");
+            if (agregados > 0) {
+                motivo = "Se agregaron " + agregados + " servicio(s), pero el siguiente no se pudo agregar. " + motivo;
+            }
+            mensaje.addFlashAttribute("error", motivo);
         }
         return "redirect:/servicios";
     }

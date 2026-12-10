@@ -3799,7 +3799,7 @@ CREATE OR REPLACE PACKAGE BODY paq_contratacion AS
 
         -- si ya tiene contrato, tiene que seguir ACTIVO para agregarle servicios
         IF v_id_contrato IS NOT NULL AND v_est_con <> 'ACTIVO' THEN
-            RAISE_APPLICATION_ERROR(-20014, 'El contrato de ese fallecido no esta activo');
+            RAISE_APPLICATION_ERROR(-20014, 'Servicio no agregado: el fallecido ya tiene un contrato.');
         END IF;
 
         -- si no hay contrato, lo crea nuevo con total 0 (numero con el formato FUN-AAAA-001)
@@ -3851,7 +3851,7 @@ CREATE OR REPLACE PACKAGE BODY paq_contratacion AS
     ) IS
         v_existe NUMBER;                                           -- 1 si el contrato existe
     BEGIN
-        -- desactiva el DML en paralelo de la sesion: evita el ORA-12839 al borrar hijos y padre en la misma transaccion
+        
         BEGIN
             EXECUTE IMMEDIATE 'ALTER SESSION DISABLE PARALLEL DML';
         EXCEPTION
@@ -4719,65 +4719,4 @@ END TRG_PRO_AD;
 --SELECT ID_BITACORA, TABLA, ACCION, USUARIO,
    --    TO_CHAR(FECHA,'DD/MM/YYYY HH24:MI:SS') AS FECHA, DETALLE
 --FROM FIDE_BITACORA_TB ORDER BY ID_BITACORA DESC;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
